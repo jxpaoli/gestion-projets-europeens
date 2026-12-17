@@ -1,8 +1,40 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { useDonnees } from "./donnees";
 import { dateRealisation } from "./indicateurs";
 import { date, jourMois } from "./format";
 import type { Action, Evenement, Projet } from "./types";
+
+// Panneau de saisie (bas d'écran sur téléphone, centré sur PC) : fenêtre modale, Échap pour fermer,
+// page de fond figée tant qu'il est ouvert.
+export function Panneau({ titre, fermer, onSubmit, children }: {
+  titre: ReactNode; fermer: () => void; onSubmit?: (e: FormEvent<HTMLFormElement>) => void; children: ReactNode;
+}) {
+  const id = useId();
+  const fermerRef = useRef(fermer);
+  useEffect(() => { fermerRef.current = fermer; });
+  useEffect(() => {
+    const echap = (e: KeyboardEvent) => { if (e.key === "Escape") fermerRef.current(); };
+    const avant = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", echap);
+    return () => { document.body.style.overflow = avant; document.removeEventListener("keydown", echap); };
+  }, []);
+  const tete = (
+    <div className="panneau-tete">
+      <b id={id}>{titre}</b>
+      <button type="button" className="btn-lien" onClick={fermer}>Fermer</button>
+    </div>
+  );
+  const commun = { className: "panneau", role: "dialog", "aria-modal": true, "aria-labelledby": id, onClick: (e: MouseEvent) => e.stopPropagation() } as const;
+  return (
+    <div className="voile" onClick={fermer}>
+      {onSubmit
+        ? <form {...commun} onSubmit={onSubmit}>{tete}{children}</form>
+        : <div {...commun}>{tete}{children}</div>}
+    </div>
+  );
+}
+
 
 // Bandeau du bas d'écran : un avis (erreur, « terminée », « supprimée »…) avec « Annuler » quand c'est possible.
 export function Bandeau() {

@@ -89,7 +89,7 @@ export default function Actions({ projetId }: { projetId?: string }) {
       )}
       <div className="filtres">
         <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} aria-label="Rechercher une action"
-          placeholder="Rechercher (libellé, source, notes…)" />
+          placeholder="Rechercher une action…" />
         <select value={responsable} onChange={(e) => setResponsable(e.target.value)} aria-label="Responsable">
           <option value="">Tous les responsables</option>
           {responsables.map((r) => <option key={r} value={r}>{r}</option>)}

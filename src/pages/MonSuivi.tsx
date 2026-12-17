@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useDonnees } from "../donnees";
-import { aujourdhui, date, horaire, LIB_DOMAINE_SUIVI, LIB_TYPE_SUIVI } from "../format";
-import { BlocDate, BoutonConfirmer, CaseFait } from "../composants";
+import { aujourdhui, date, focusAuto, horaire, LIB_DOMAINE_SUIVI, LIB_TYPE_SUIVI } from "../format";
+import { BlocDate, BoutonConfirmer, CaseFait, Panneau } from "../composants";
 import { AjoutSource, BoutonSources, ListeSources } from "../Sources";
 import { usePreference } from "../preferences";
 import type { DomaineSuivi, SuiviPerso, TypeSuivi } from "../types";
@@ -119,12 +119,7 @@ function FicheSuivi({ suivi, fermer }: { suivi: SuiviPerso | null; fermer: () =>
   };
 
   return (
-    <div className="voile" onClick={fermer}>
-      <form className="panneau" onClick={(e) => e.stopPropagation()} onSubmit={valider}>
-        <div className="panneau-tete">
-          <b>{suivi ? "Modifier" : "Ajouter à mon suivi"}</b>
-          <button type="button" className="btn-lien" onClick={fermer}>Fermer</button>
-        </div>
+    <Panneau titre={suivi ? "Modifier" : "Ajouter à mon suivi"} fermer={fermer} onSubmit={valider}>
 
         <label>Type</label>
         <div className="chips">
@@ -140,7 +135,7 @@ function FicheSuivi({ suivi, fermer }: { suivi: SuiviPerso | null; fermer: () =>
         </div>
 
         <label htmlFor="sp-libelle">Libellé</label>
-        <textarea id="sp-libelle" rows={2} value={libelle} onChange={(e) => setLibelle(e.target.value)} autoFocus={!suivi} placeholder="Ex. CSE Central" />
+        <textarea id="sp-libelle" rows={2} value={libelle} onChange={(e) => setLibelle(e.target.value)} autoFocus={!suivi && focusAuto()} placeholder="Ex. CSE Central" />
 
         <div className="grille2">
           <div><label htmlFor="sp-date">Date</label><input id="sp-date" type="date" value={jour} onChange={(e) => setJour(e.target.value)} /></div>
@@ -176,9 +171,8 @@ function FicheSuivi({ suivi, fermer }: { suivi: SuiviPerso | null; fermer: () =>
         {suivi?.fait_source && <div className="muted" style={{ fontSize: 13, marginTop: 10 }}>Fait : {suivi.fait_source}</div>}
 
         {err && <div className="login-err">{err}</div>}
-        <button type="submit" className="btn-primary" disabled={occupe}>{occupe ? "Enregistrement…" : "Enregistrer"}</button>
+        <button type="submit" className="btn-primary panneau-valider" disabled={occupe}>{occupe ? "Enregistrement…" : "Enregistrer"}</button>
         {suivi && <BoutonConfirmer style={{ width: "100%", marginTop: 16 }} confirmation="Confirmer la suppression" onConfirmer={() => void effacer()}>Supprimer</BoutonConfirmer>}
-      </form>
-    </div>
+    </Panneau>
   );
 }

@@ -64,14 +64,14 @@ export default function Documents({ projetId }: { projetId?: string }) {
     <>
       {!projetId && <div className="titre">Documents</div>}
       <input className="recherche" type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)}
-        placeholder="Rechercher un document (ex. annexe 4, PV CdP, D4.1.1)" aria-label="Rechercher un document" />
+        placeholder="Rechercher (annexe 4, PV, D4.1.1…)" aria-label="Rechercher un document" />
       {!projetId && <FiltreProjets projets={projets} valeur={filtre} onChange={setFiltre} />}
 
       {!recherche && (filtre ? projets.filter((p) => p.id === filtre) : projets).map((p) => (
         <div key={p.id}>
           <div className="sec" style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <PastilleProjet projet={p} />
-            <a href={lienDossier(base, p.dossier!) ?? undefined} target="_blank" rel="noreferrer" style={{ textTransform: "none", letterSpacing: 0 }}>Ouvrir le dossier du projet</a>
+            <a className="lien-cible" href={lienDossier(base, p.dossier!) ?? undefined} target="_blank" rel="noreferrer" style={{ textTransform: "none", letterSpacing: 0 }}>Ouvrir le dossier du projet</a>
           </div>
           <div className="tuiles-dossiers">
             {DOSSIERS.filter((d) => estAdmin || donnees.documents.some((x) => x.projet_id === p.id && x.dossier === d.code)).map((d) => {

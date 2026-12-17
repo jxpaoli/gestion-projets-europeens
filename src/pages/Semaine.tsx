@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDonnees } from "../donnees";
 import { ajouterJours, aujourdhui, date, horaire, jourMois } from "../format";
@@ -60,6 +60,15 @@ export default function Semaine() {
   const debut = lundi(ancre);
   const jours = Array.from({ length: 7 }, (_, i) => ajouterJours(debut, i));
   const fin = jours[6];
+  // Téléphone : la grille déborde ; on la fait défiler jusqu’à aujourd’hui (sinon jusqu’au lundi).
+  const defile = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const zone = defile.current;
+    if (!zone) return;
+    const col = zone.querySelector<HTMLElement>(".semaine-entete.auj");
+    const etiquettes = zone.querySelector<HTMLElement>(".semaine-coin")?.offsetWidth ?? 0;
+    zone.scrollLeft = col ? Math.max(0, col.offsetLeft - etiquettes - 20) : 0;
+  }, [debut]);
   const dansLaSemaine = (iso: string | null | undefined): iso is string => !!iso && iso >= debut && iso <= fin;
 
   // Calcul à chaque affichage : quelques centaines d'éléments au plus pour une semaine.
@@ -124,13 +133,13 @@ export default function Semaine() {
     <>
       <div className="titre">Semaine</div>
       <div className="semaine-nav">
-        <button className="btn" onClick={() => setAncre(ajouterJours(debut, -7))}>‹ Précédente</button>
+        <button className="btn" onClick={() => setAncre(ajouterJours(debut, -7))} aria-label="Semaine précédente">‹<span className="large-seul"> Précédente</span></button>
         <button className="btn" onClick={() => setAncre(auj)}>Cette semaine</button>
-        <button className="btn" onClick={() => setAncre(ajouterJours(debut, 7))}>Suivante ›</button>
+        <button className="btn" onClick={() => setAncre(ajouterJours(debut, 7))} aria-label="Semaine suivante"><span className="large-seul">Suivante </span>›</button>
       </div>
       <div className="muted" style={{ fontSize: 13, marginBottom: 8 }}>Du {date(debut)} au {date(fin)}</div>
 
-      <div className="semaine-scroll">
+      <div className="semaine-scroll" ref={defile}>
         <div className="semaine-grille">
           <div className="semaine-coin" />
           {jours.map((j, i) => (

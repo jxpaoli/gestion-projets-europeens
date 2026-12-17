@@ -89,10 +89,10 @@ export default function Finances({ projetId }: { projetId?: string }) {
                         <tr key={x.id} title={x.observations ?? ""}>
                           <td>P{x.numero}<div className="muted" style={{ fontSize: 11 }}>{date(x.date_debut)} → {date(x.date_fin)}</div>
                             <BoutonSources cible={{ champ: "periode_id", id: x.id, titre: `${p.acronyme} – période ${x.numero}`, projetId: p.id, texte: x.observations }} /></td>
-                          <td className="num">{montant(x.prevu)}</td>
-                          <td className="num">{montant(x.declare)}</td>
-                          <td className="num">{montant(x.certifie)}</td>
-                          <td className="num">{montant(x.paye)}</td>
+                          <td className="num" data-l="Prévu">{montant(x.prevu)}</td>
+                          <td className="num" data-l="Déclaré">{montant(x.declare)}</td>
+                          <td className="num" data-l="Certifié">{montant(x.certifie)}</td>
+                          <td className="num" data-l="Payé">{montant(x.paye)}</td>
                         </tr>
                       ))}
                     </tbody>
