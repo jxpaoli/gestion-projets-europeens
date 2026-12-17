@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { useEcranLarge } from "./indicateurs";
 import Cockpit from "./pages/Cockpit";
 import { AuthProvider, useAuth } from "./auth";
@@ -25,12 +26,30 @@ import Rapport from "./pages/Rapport";
 import MonSuivi from "./pages/MonSuivi";
 import Semaine from "./pages/Semaine";
 
+// Bouton + : s’efface quand on fait défiler vers le bas (lecture), revient dès qu’on remonte.
+function useDefileVersLeBas() {
+  const [bas, setBas] = useState(false);
+  useEffect(() => {
+    let avant = window.scrollY;
+    const suivre = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - avant) < 8) return;
+      setBas(y > avant && y > 80);
+      avant = y;
+    };
+    window.addEventListener("scroll", suivre, { passive: true });
+    return () => window.removeEventListener("scroll", suivre);
+  }, []);
+  return bas;
+}
+
 function Layout({ role }: { role: Role }) {
   const { user, logout } = useAuth();
   const { donnees, erreur, setEditer, copieLocale } = useDonnees();
   const ecranLarge = useEcranLarge();
   const { pathname } = useLocation();
   const large = ecranLarge && (pathname === "/" || pathname.endsWith("/seance"));
+  const fabCache = useDefileVersLeBas() && !ecranLarge;
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -56,9 +75,9 @@ function Layout({ role }: { role: Role }) {
 
       {role === "admin" && donnees && (
         <>
-          <button className="fab" aria-label="Nouvelle action" title="Nouvelle action" onClick={() => setEditer("nouvelle")}>
+          {pathname !== "/plus" && <button className={`fab${fabCache ? " cache" : ""}`} aria-label="Nouvelle action" title="Nouvelle action" onClick={() => setEditer("nouvelle")}>
             <Icon name="plus" size={28} />
-          </button>
+          </button>}
           <FicheAction />
         </>
       )}

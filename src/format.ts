@@ -66,3 +66,6 @@ export const LIB_STATUT_LIVRABLE: Record<StatutLivrable, string> = {
 export const COULEUR_STATUT_LIVRABLE: Record<StatutLivrable, string> = {
   a_faire: "", en_cours: "orange", envoye: "bleu", approuve: "vert",
 };
+
+// Clavier virtuel : sur téléphone, ne pas l’ouvrir d’office à l’ouverture d’un panneau.
+export const focusAuto = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;

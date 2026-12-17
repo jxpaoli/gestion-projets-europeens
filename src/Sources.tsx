@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useDonnees } from "./donnees";
 import { date } from "./format";
 import { lienFichier } from "./onedrive";
-import { BoutonConfirmer } from "./composants";
+import { BoutonConfirmer, Panneau } from "./composants";
 import { usePreference } from "./preferences";
 import type { CibleSource, NouvelleSource, Source, TypeSource } from "./types";
 
@@ -52,17 +52,11 @@ export function PanneauSources() {
   if (!c) return null;
   const fermer = () => setVoirSources(null);
   return (
-    <div className="voile" onClick={fermer}>
-      <div className="panneau" onClick={(e) => e.stopPropagation()}>
-        <div className="panneau-tete">
-          <b>Sources</b>
-          <button type="button" className="btn-lien" onClick={fermer}>Fermer</button>
-        </div>
-        <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{c.titre}</div>
-        <ListeSources cible={c} modifiable={estAdmin} />
-        {estAdmin && <AjoutSource projetId={c.projetId} cible={c} />}
-      </div>
-    </div>
+    <Panneau titre="Sources" fermer={fermer}>
+      <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>{c.titre}</div>
+      <ListeSources cible={c} modifiable={estAdmin} />
+      {estAdmin && <AjoutSource projetId={c.projetId} cible={c} />}
+    </Panneau>
   );
 }
 

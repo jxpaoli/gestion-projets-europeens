@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useDonnees } from "./donnees";
-import { date, LIB_PRIORITE, LIB_STATUT_ACTION } from "./format";
-import { BoutonConfirmer, libQui } from "./composants";
+import { date, focusAuto, LIB_PRIORITE, LIB_STATUT_ACTION } from "./format";
+import { BoutonConfirmer, libQui, Panneau } from "./composants";
 import { MON_NOM } from "./preferences";
 import { AjoutSource, ListeSources, SourcesEnAttente } from "./Sources";
 import type { Action, Evenement, NouvelleSource, Priorite, StatutAction } from "./types";
@@ -70,12 +70,7 @@ function Formulaire({ action, fermer, enregistrer, supprimer }: {
   };
 
   return (
-    <div className="voile" onClick={fermer}>
-      <form className="panneau" onClick={(e) => e.stopPropagation()} onSubmit={valider}>
-        <div className="panneau-tete">
-          <b>{action ? "Modifier l’action" : "Nouvelle action"}</b>
-          <button type="button" className="btn-lien" onClick={fermer}>Fermer</button>
-        </div>
+    <Panneau titre={action ? "Modifier l’action" : "Nouvelle action"} fermer={fermer} onSubmit={valider}>
 
         <label>Projet</label>
         <div className="chips">
@@ -85,7 +80,7 @@ function Formulaire({ action, fermer, enregistrer, supprimer }: {
         </div>
 
         <label htmlFor="fa-libelle">Action</label>
-        <textarea id="fa-libelle" rows={2} value={libelle} onChange={(e) => setLibelle(e.target.value)} autoFocus={!action} placeholder="Ex. Relancer MFI pour le devis" />
+        <textarea id="fa-libelle" rows={2} value={libelle} onChange={(e) => setLibelle(e.target.value)} autoFocus={!action && focusAuto()} placeholder="Ex. Relancer MFI pour le devis" />
 
         <div className="grille2">
           <div>
@@ -130,12 +125,11 @@ function Formulaire({ action, fermer, enregistrer, supprimer }: {
               <AjoutSource projetId={projetId} onAjout={(s) => setSourcesAttente((l) => [...l, s])} /></>}
 
         {err && <div className="login-err">{err}</div>}
-        <button type="submit" className="btn-primary" disabled={occupe}>{occupe ? "Enregistrement…" : "Enregistrer"}</button>
+        <button type="submit" className="btn-primary panneau-valider" disabled={occupe}>{occupe ? "Enregistrement…" : "Enregistrer"}</button>
         {action && <Historique action={action} />}
         {action && <BoutonConfirmer style={{ width: "100%", marginTop: 16 }} onConfirmer={() => void effacer()} disabled={occupe}
           confirmation="Confirmer la suppression">Supprimer l’action</BoutonConfirmer>}
-      </form>
-    </div>
+    </Panneau>
   );
 }
 
